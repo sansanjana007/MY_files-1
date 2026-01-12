@@ -1,0 +1,43 @@
+pipeline { // The root block for the entire pipeline
+    agent any // Specifies where the pipeline runs (any agent)
+
+    // Optional sections for global settings
+    options {
+        timestamps() // Example: Adds timestamps to logs
+    }
+    environment {
+        // Define environment variables
+        APP_NAME = 'my-app'
+    }
+
+    stages { // Defines the logical phases of the pipeline
+        stage('Build') { // A single stage
+            steps { // Actions within the stage
+                sh 'mvn clean install' // Example shell command
+                echo "Building ${APP_NAME}"
+            }
+        }
+        stage('Test') {
+            steps {
+                sh 'mvn test'
+            }
+        }
+        stage('Deploy') {
+            steps {
+                echo 'Deploying...'
+                // ... more deployment steps
+            }
+        }
+    }
+    post { // Actions to run after stages complete (e.g., cleanup, notifications)
+        always {
+            deleteDir() // Clean up workspace
+        }
+        success {
+            mail to: 'team@example.com', subject: 'Pipeline Success'
+        }
+        failure {
+            mail to: 'team@example.com', subject: 'Pipeline Failed'
+        }
+    }
+}
